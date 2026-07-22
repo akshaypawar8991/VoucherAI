@@ -1,0 +1,837 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JIVA - JISL Intelligent Voucher Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI',sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e8eeff 0%, #f0f4ff 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(68,114,196,0.15);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* JIVA Header */
+        .jiva-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .jiva-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #4472C4, #2196F3);
+            color: white;
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+        }
+
+        .jiva-title {
+            font-size: 48px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #4472C4, #2196F3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 6px;
+            line-height: 1.1;
+        }
+
+        .jiva-subtitle {
+            color: #666;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .jiva-tagline {
+            color: #444;
+            font-size: 15px;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        /* Input */
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 4px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 14px;
+            padding-right: 50px;
+            border: 2px solid #dde3f0;
+            border-radius: 12px;
+            font-size: 15px;
+            height: 85px;
+            resize: none;
+            outline: none;
+            transition: border 0.3s;
+        }
+
+            textarea:focus {
+                border-color: #4472C4;
+            }
+
+        /* Mic Button */
+        #micBtn {
+            position: absolute;
+            right: 12px;
+            top: 12px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 22px;
+            padding: 4px;
+            transition: transform 0.2s;
+        }
+
+            #micBtn:hover {
+                transform: scale(1.2);
+            }
+
+        #micStatus {
+            font-size: 12px;
+            color: #e67e00;
+            margin-top: 4px;
+            display: none;
+            font-weight: 600;
+        }
+
+        /* Language */
+        .lang-wrapper {
+            margin-bottom: 12px;
+        }
+
+            .lang-wrapper select {
+                padding: 5px 10px;
+                border-radius: 8px;
+                border: 1px solid #dde3f0;
+                font-size: 12px;
+                color: #444;
+                outline: none;
+            }
+
+        /* Chips */
+        .chips-label {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .chip {
+            background: #f0f4ff;
+            border: 1px solid #c0d0f0;
+            color: #4472C4;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+            .chip:hover {
+                background: #4472C4;
+                color: white;
+                transform: translateY(-1px);
+            }
+
+        /* Buttons */
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .btn-excel {
+            flex: 1;
+            padding: 14px;
+            background: linear-gradient(135deg, #1E7E34, #28a745);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            letter-spacing: 0.5px;
+        }
+
+            .btn-excel:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(30,126,52,0.4);
+            }
+
+        .btn-json {
+            flex: 1;
+            padding: 14px;
+            background: linear-gradient(135deg, #4472C4, #2196F3);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            letter-spacing: 0.5px;
+        }
+
+            .btn-json:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(68,114,196,0.4);
+            }
+
+        /* Status */
+        .status {
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 12px;
+            display: none;
+            font-weight: 500;
+        }
+
+        .loading {
+            display: block !important;
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffc107;
+        }
+
+        .success {
+            display: block !important;
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #28a745;
+        }
+
+        .error {
+            display: block !important;
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #dc3545;
+        }
+
+        /* Summary */
+        .summary-bar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .summary-item {
+            background: #f0f4ff;
+            border: 1px solid #c0d0f0;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 13px;
+            color: #333;
+        }
+
+            .summary-item span {
+                font-weight: 700;
+                color: #4472C4;
+            }
+
+        /* Table */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(68,114,196,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            min-width: 900px;
+        }
+
+        th {
+            background: linear-gradient(135deg, #4472C4, #2196F3);
+            color: white;
+            padding: 12px 10px;
+            text-align: left;
+            white-space: nowrap;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #eef0f8;
+            white-space: nowrap;
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        tr:hover {
+            background: #f0f4ff !important;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9ff;
+        }
+
+        /* Status Colors */
+        .approved {
+            color: #1a7a1a;
+            font-weight: 700;
+        }
+
+        .rejected {
+            color: #cc0000;
+            font-weight: 700;
+        }
+
+        .pending {
+            color: #e67e00;
+            font-weight: 700;
+        }
+
+        .closed {
+            color: #666;
+            font-weight: 700;
+        }
+
+        .open {
+            color: #0066cc;
+            font-weight: 700;
+        }
+
+        .canceled {
+            color: #cc0000;
+            font-weight: 700;
+        }
+
+        .settled {
+            color: #1a7a1a;
+            font-weight: 700;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .page-btn {
+            padding: 8px 14px;
+            border: 1.5px solid #c0d0f0;
+            border-radius: 8px;
+            background: white;
+            color: #4472C4;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+            .page-btn:hover {
+                background: #4472C4;
+                color: white;
+            }
+
+            .page-btn.active {
+                background: #4472C4;
+                color: white;
+            }
+
+            .page-btn:disabled {
+                opacity: 0.4;
+                cursor: not-allowed;
+            }
+
+        .page-info {
+            font-size: 13px;
+            color: #666;
+            margin: 0 6px;
+        }
+
+        /* Footer */
+        .jiva-footer {
+            text-align: center;
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid #eef0f8;
+            font-size: 12px;
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- JIVA Header -->
+        <div class="jiva-header">
+            <div class="jiva-badge">JISL INTELLIGENT VOUCHER ASSISTANT</div>
+            <div class="jiva-title">🤖 JIVA</div>
+            <div class="jiva-tagline">Ask me anything about your vouchers!</div>
+            <div class="jiva-subtitle">Type in English or Hindi — JIVA will understand!</div>
+        </div>
+
+        <!-- Input -->
+        <label>Your Request:</label>
+        <div class="input-wrapper">
+            <textarea id="promptInput"
+                      placeholder="Ask JIVA anything... Example: show approved local vouchers this month excel"></textarea>
+            <button id="micBtn" onclick="toggleMic()" title="Click to speak">🎙️</button>
+        </div>
+        <div id="micStatus">🔴 JIVA is listening... speak now!</div>
+
+        <!-- Language -->
+        <div class="lang-wrapper">
+            <select id="langSelect" onchange="changeLang()">
+                <option value="en-IN">🇮🇳 English (India)</option>
+                <option value="hi-IN">🇮🇳 Hindi</option>
+                <option value="en-US">🇺🇸 English (US)</option>
+            </select>
+        </div>
+
+        <!-- Chips -->
+        <div class="chips-label">⚡ Quick Access:</div>
+        <div class="chips">
+            <span class="chip" onclick="set('show all vouchers')">📋 All</span>
+            <span class="chip" onclick="set('advance vouchers')">💰 Advance</span>
+            <span class="chip" onclick="set('local vouchers')">📍 Local</span>
+            <span class="chip" onclick="set('tour vouchers')">✈️ Tour</span>
+            <span class="chip" onclick="set('mobile vouchers')">📱 Mobile</span>
+            <span class="chip" onclick="set('open vouchers')">🔵 Open</span>
+            <span class="chip" onclick="set('submitted vouchers')">📤 Submitted</span>
+            <span class="chip" onclick="set('approved vouchers')">✅ Approved</span>
+            <span class="chip" onclick="set('rejected vouchers')">❌ Rejected</span>
+            <span class="chip" onclick="set('closed vouchers')">🔒 Closed</span>
+            <span class="chip" onclick="set('settlement pending vouchers')">⏳ Settlement</span>
+            <span class="chip" onclick="set('vouchers this month')">📅 This Month</span>
+            <span class="chip" onclick="set('all vouchers excel')">📥 All Excel</span>
+        </div>
+
+        <!-- Buttons -->
+        <div class="buttons">
+            <button class="btn-excel" onclick="generate('excel')">
+                📥 Ask JIVA — Download Excel
+            </button>
+            <button class="btn-json" onclick="generate('json')">
+                🔍 Ask JIVA — View Data
+            </button>
+        </div>
+
+        <!-- Status -->
+        <div class="status" id="status"></div>
+
+        <!-- Summary -->
+        <div class="summary-bar" id="summaryBar" style="display:none">
+            <div class="summary-item">Total Records: <span id="totalCount">0</span></div>
+            <div class="summary-item">Showing Page: <span id="pageInfo">1</span></div>
+            <div class="summary-item">Per Page: <span>25</span></div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-wrapper" id="tableWrapper" style="display:none">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sr No</th>
+                        <th>Voucher DID</th>
+                        <th>Employee Name</th>
+                        <th>Department</th>
+                        <th>Location</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Total Amount</th>
+                        <th>Approved By</th>
+                        <th>Voucher Date</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination" id="pagination"></div>
+
+        <!-- Footer -->
+        <div class="jiva-footer">
+            🤖 JIVA — JISL Intelligent Voucher Assistant &nbsp;|&nbsp;
+            Powered by Claude AI &nbsp;|&nbsp;
+            © 2026 JISL
+        </div>
+
+    </div>
+
+    <script>
+        const API = 'http://192.168.1.4:5132/api/report/generate';
+        const PAGE_SIZE = 25;
+        let allData = [];
+        let currentPage = 1;
+        let recognition = null;
+        let isListening = false;
+
+        // ── Set prompt from chip ──
+        function set(text) {
+            document.getElementById('promptInput').value = text;
+        }
+
+        // ── Generate Report ──
+        async function generate(type) {
+            const prompt = document
+                .getElementById('promptInput').value.trim();
+
+            if (!prompt) {
+                showStatus('error',
+                    '⚠️ Please tell JIVA what you need!');
+                return;
+            }
+
+            let final = prompt
+                .replace(/\bexcel\b/gi, '')
+                .replace(/\bjson\b/gi, '')
+                .trim();
+
+            final = type === 'excel'
+                ? final + ' excel'
+                : final + ' json';
+
+            showStatus('loading',
+                '⏳ JIVA is processing your request...');
+
+            document.getElementById('tableWrapper')
+                .style.display = 'none';
+            document.getElementById('pagination').innerHTML = '';
+            document.getElementById('summaryBar')
+                .style.display = 'none';
+
+            try {
+                const res = await fetch(API, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt: final })
+                });
+
+                if (!res.ok) {
+                    const err = await res.text();
+                    showStatus('error', '❌ JIVA Error: ' + err);
+                    return;
+                }
+
+                const ct = res.headers.get('content-type') || '';
+
+                if (ct.includes('spreadsheetml') ||
+                    ct.includes('octet-stream')) {
+                    // Excel download
+                    const blob = await res.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'JIVA_VoucherReport.xlsx';
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    window.URL.revokeObjectURL(url);
+                    showStatus('success',
+                        '✅ JIVA downloaded your Excel successfully!');
+                } else {
+                    const data = await res.json();
+
+                    if (!data.success) {
+                        showStatus('error',
+                            '❌ JIVA: ' + data.message);
+                        return;
+                    }
+
+                    allData = data.data || [];
+                    currentPage = 1;
+
+                    showStatus('success',
+                        '🤖 JIVA found ' + allData.length +
+                        ' records for you!');
+
+                    document.getElementById('totalCount')
+                        .innerText = allData.length;
+                    document.getElementById('summaryBar')
+                        .style.display = 'flex';
+
+                    renderTable();
+                    renderPagination();
+                }
+
+            } catch (e) {
+                showStatus('error', '❌ JIVA Error: ' + e.message);
+            }
+        }
+
+        // ── Render Table ──
+        function renderTable() {
+            const start = (currentPage - 1) * PAGE_SIZE;
+            const end = start + PAGE_SIZE;
+            const pageData = allData.slice(start, end);
+
+            document.getElementById('pageInfo')
+                .innerText = currentPage;
+
+            let html = '';
+            pageData.forEach((r, i) => {
+                const safe = (val) =>
+                    (val !== null && val !== undefined && val !== '')
+                        ? val : '-';
+
+                const safeDate = (val) => {
+                    if (!val) return '-';
+                    try {
+                        return new Date(val)
+                            .toLocaleDateString('en-IN');
+                    } catch { return '-'; }
+                };
+
+                const status = safe(
+                    r.voucherStatus || r.status);
+                let sc = '';
+
+                if (status === 'Approved' ||
+                    status === 'Auditor Approved')
+                    sc = 'approved';
+                else if (status === 'Rejected' ||
+                    status === 'Auditor Rejected' ||
+                    status === 'Canceled')
+                    sc = 'rejected';
+                else if (status === 'Submitted' ||
+                    status === 'Process' ||
+                    status === 'Settlement Pending' ||
+                    status === 'Acknowledgement Pending')
+                    sc = 'pending';
+                else if (status === 'Closed' ||
+                    status === 'Month Expired Voucher' ||
+                    status === 'No action taken by creator')
+                    sc = 'closed';
+                else if (status === 'Open')
+                    sc = 'open';
+
+                html += `<tr>
+                <td><b>${start + i + 1}</b></td>
+                <td><b>${safe(r.voucherDID)}</b></td>
+                <td>${safe(r.employeeName)}</td>
+                <td>${safe(r.employeeDepartment)}</td>
+                <td>${safe(r.employeeLocation)}</td>
+                <td>${safe(r.voucherType)}</td>
+                <td class="${sc}">${status}</td>
+                <td><b>${safe(r.totalAmount)}</b></td>
+                <td>${safe(r.approvedName)}</td>
+                <td>${safeDate(r.voucherDate)}</td>
+            </tr>`;
+            });
+
+            document.getElementById('tableBody').innerHTML = html;
+            document.getElementById('tableWrapper')
+                .style.display = 'block';
+        }
+
+        // ── Render Pagination ──
+        function renderPagination() {
+            const totalPages = Math.ceil(
+                allData.length / PAGE_SIZE);
+
+            if (totalPages <= 1) {
+                document.getElementById('pagination')
+                    .innerHTML = '';
+                return;
+            }
+
+            let html = '';
+
+            html += `<button class="page-btn"
+            onclick="goToPage(${currentPage - 1})"
+            ${currentPage === 1 ? 'disabled' : ''}>
+            ◀ Prev
+        </button>`;
+
+            let startPage = Math.max(1, currentPage - 2);
+            let endPage = Math.min(totalPages, currentPage + 2);
+
+            if (startPage > 1) {
+                html += `<button class="page-btn"
+                onclick="goToPage(1)">1</button>`;
+                if (startPage > 2)
+                    html += `<span class="page-info">...</span>`;
+            }
+
+            for (let i = startPage; i <= endPage; i++) {
+                html += `<button class="page-btn
+                ${i === currentPage ? 'active' : ''}"
+                onclick="goToPage(${i})">${i}</button>`;
+            }
+
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1)
+                    html += `<span class="page-info">...</span>`;
+                html += `<button class="page-btn"
+                onclick="goToPage(${totalPages})">
+                ${totalPages}
+            </button>`;
+            }
+
+            html += `<button class="page-btn"
+            onclick="goToPage(${currentPage + 1})"
+            ${currentPage === totalPages ? 'disabled' : ''}>
+            Next ▶
+        </button>`;
+
+            html += `<span class="page-info">
+            Page ${currentPage} of ${totalPages}
+        </span>`;
+
+            document.getElementById('pagination').innerHTML = html;
+        }
+
+        // ── Go To Page ──
+        function goToPage(page) {
+            const totalPages = Math.ceil(
+                allData.length / PAGE_SIZE);
+            if (page < 1 || page > totalPages) return;
+            currentPage = page;
+            renderTable();
+            renderPagination();
+            document.getElementById('tableWrapper')
+                .scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ── Show Status ──
+        function showStatus(type, msg) {
+            const el = document.getElementById('status');
+            el.className = 'status ' + type;
+            el.innerText = msg;
+        }
+
+        // ── Microphone ──
+        function initMic() {
+            if (!('webkitSpeechRecognition' in window) &&
+                !('SpeechRecognition' in window)) {
+                alert('Voice not supported!\nPlease use Chrome browser.');
+                return false;
+            }
+
+            const SR = window.SpeechRecognition ||
+                window.webkitSpeechRecognition;
+            recognition = new SR();
+            recognition.continuous = false;
+            recognition.interimResults = true;
+            recognition.lang = document
+                .getElementById('langSelect').value;
+
+            recognition.onresult = function (e) {
+                let text = '';
+                for (let i = e.resultIndex;
+                    i < e.results.length; i++) {
+                    text += e.results[i][0].transcript;
+                }
+                document.getElementById('promptInput')
+                    .value = text;
+            };
+
+            recognition.onend = function () {
+                isListening = false;
+                document.getElementById('micBtn')
+                    .innerText = '🎙️';
+                document.getElementById('micStatus')
+                    .style.display = 'none';
+            };
+
+            recognition.onerror = function (e) {
+                isListening = false;
+                document.getElementById('micBtn')
+                    .innerText = '🎙️';
+                document.getElementById('micStatus')
+                    .style.display = 'none';
+
+                if (e.error === 'no-speech')
+                    showStatus('error',
+                        '⚠️ JIVA heard nothing! Try again.');
+                else if (e.error === 'not-allowed')
+                    showStatus('error',
+                        '❌ Microphone access denied! Allow mic in browser.');
+                else
+                    showStatus('error',
+                        '❌ Mic error: ' + e.error);
+            };
+
+            return true;
+        }
+
+        function toggleMic() {
+            if (isListening) {
+                recognition.stop();
+                isListening = false;
+                document.getElementById('micBtn')
+                    .innerText = '🎙️';
+                document.getElementById('micStatus')
+                    .style.display = 'none';
+            } else {
+                if (!recognition && !initMic()) return;
+                try {
+                    recognition.lang = document
+                        .getElementById('langSelect').value;
+                    recognition.start();
+                    isListening = true;
+                    document.getElementById('micBtn')
+                        .innerText = '🔴';
+                    document.getElementById('micStatus')
+                        .style.display = 'block';
+                    showStatus('loading',
+                        '🎙️ JIVA is listening... speak now!');
+                } catch (e) {
+                    showStatus('error',
+                        '❌ Could not start mic: ' + e.message);
+                }
+            }
+        }
+
+        function changeLang() {
+            if (recognition) {
+                recognition.lang = document
+                    .getElementById('langSelect').value;
+            }
+        }
+    </script>
+</body>
+</html>
